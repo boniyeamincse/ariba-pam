@@ -5,13 +5,17 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ServerController;
 
-Route::post('/login', [AuthController::class, 'login']);
+Route::group([
+    'middleware' => 'api',
+    'prefix' => 'auth'
+], function ($router) {
+    Route::post('login', [AuthController::class, 'login']);
+    Route::post('logout', [AuthController::class, 'logout']); // Protected by auth:api check inside controller or middleware
+    Route::post('refresh', [AuthController::class, 'refresh']);
+    Route::post('me', [AuthController::class, 'me']);
+});
 
-Route::middleware('auth:sanctum')->group(function () {
-    Route::post('/logout', [AuthController::class, 'logout']);
-    Route::get('/user', [AuthController::class, 'user']);
+// Protected Routes
+Route::middleware(['auth:api', 'role:admin'])->group(function () {
     Route::apiResource('servers', ServerController::class);
-
-    // Future: Role-based routes
-    // Route::group(['middleware' => ['role:admin']], function () { ... });
 });
