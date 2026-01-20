@@ -16,6 +16,11 @@ Route::group([
 });
 
 // Protected Routes
-Route::middleware(['auth:api', 'role:admin'])->group(function () {
-    Route::apiResource('servers', ServerController::class);
+Route::middleware(['auth:api'])->group(function () {
+    Route::post('/mfa/setup', [App\Http\Controllers\MfaController::class, 'setup']);
+    Route::post('/mfa/verify', [App\Http\Controllers\MfaController::class, 'verify']);
+
+    Route::middleware(['role:admin'])->group(function () {
+        Route::apiResource('servers', ServerController::class);
+    });
 });
